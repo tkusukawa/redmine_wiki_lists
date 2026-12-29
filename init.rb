@@ -1,6 +1,12 @@
 plugin_name = :redmine_wiki_lists
 
-%w{issue_name_link ref_issues/parser ref_issues wiki_list}.each do |file_name|
+%w{
+  issue_name_link
+  ref_issues
+  ref_issues/parser
+  ref_projects
+  wiki_list
+}.each do |file_name|
   require_relative "lib/#{plugin_name}/#{file_name}"
 end
 
