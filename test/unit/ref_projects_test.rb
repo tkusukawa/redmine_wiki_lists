@@ -3,6 +3,8 @@ require File.expand_path("../../test_helper", __FILE__)
 class RefProjectsTest < Redmine::HelperTest
   include ERB::Util
 
+  fixtures :all
+
   def test_ref_projects
     User.current = User.find_by_login("jsmith")
     expected = <<~HTML.delete("\n")
