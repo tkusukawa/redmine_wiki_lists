@@ -1,0 +1,62 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Redmine ${{ matrix.redmine }}
+    # Old Ruby versions aren't available on newer runner images.
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Redmine 3.4 requires Bundler 1.
+          - {redmine: "3.4", ruby: "2.4", bundler: "1"}
+          - {redmine: "4.0", ruby: "2.5"}
+          - {redmine: "4.1", ruby: "2.6"}
+          - {redmine: "4.2", ruby: "2.7"}
+          - {redmine: "5.0", ruby: "3.1"}
+          - {redmine: "5.1", ruby: "3.2"}
+          - {redmine: "6.0", ruby: "3.3"}
+          - {redmine: "6.1", ruby: "3.4"}
+          - {redmine: "7.0", ruby: "4.0"}
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: redmine/redmine
+          ref: ${{ matrix.redmine }}-stable
+      - uses: actions/checkout@v7
+        with:
+          path: plugins/redmine_wiki_lists
+      - name: Configure database
+        run: |
+          cat > config/database.yml <<YAML
+          test:
+            adapter: sqlite3
+            database: db/test.sqlite3
+          YAML
+      - name: Pin gems for old Redmine
+        if: ${{ matrix.redmine < '5.0' }}
+        run: |
+          cat > Gemfile.local <<GEMFILE
+          # Rails 5.2 or earlier doesn't work with concurrent-ruby 1.3.5 or later.
+          gem 'concurrent-ruby', '1.3.4'
+          # Redmine 4.2 or earlier requires "blankslate". builder 3.3.0 removed it.
+          gem 'builder', '< 3.3.0'
+          # loofah 2.21.0 or later requires Nokogiri::HTML4 (nokogiri 1.12 or later).
+          gem 'loofah', '< 2.21.0'
+          GEMFILE
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler: ${{ matrix.bundler || 'default' }}
+          bundler-cache: true
+      - name: Prepare database
+        run: bundle exec rake db:migrate
+      - name: Test
+        run: bundle exec rake redmine:plugins:test NAME=redmine_wiki_lists
