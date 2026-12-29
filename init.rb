@@ -1,9 +1,7 @@
 plugin_name = :redmine_wiki_lists
 
-Rails.configuration.to_prepare do
-  %w{issue_name_link ref_issues/parser ref_issues wiki_list}.each do |file_name|
-    require_dependency "#{plugin_name}/#{file_name}"
-  end
+%w{issue_name_link ref_issues/parser ref_issues wiki_list}.each do |file_name|
+  require_relative "lib/#{plugin_name}/#{file_name}"
 end
 
 Redmine::Plugin.register plugin_name do
