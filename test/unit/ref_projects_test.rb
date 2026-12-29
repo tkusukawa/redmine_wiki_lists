@@ -55,4 +55,17 @@ class RefProjectsTest < Redmine::HelperTest
     HTML
     assert_equal(expected, textilizable("{{ref_projects(-i=ecookbook)}}"))
   end
+
+  def test_public_only
+    User.current = User.find_by_login("jsmith")
+    expected = <<~HTML.delete("\n")
+      <p><ul>
+      <li><a href="/projects/ecookbook">eCookbook</a></li>
+      <li><a href="/projects/project6">Child of private child</a></li>
+      <li><a href="/projects/subproject1">eCookbook Subproject 1</a></li>
+      <li><a href="/projects/subproject2">eCookbook Subproject 2</a></li>
+      </ul></p>
+    HTML
+    assert_equal(expected, textilizable("{{ref_projects(-o)}}"))
+  end
 end
