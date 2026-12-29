@@ -123,9 +123,9 @@ module RedmineWikiLists
         elsif @custom_query_name then
           cond = 'project_id IS NULL'
           cond += " OR project_id = #{project.id}" if project
-          cond = "(#{cond}) AND name = '#{@custom_query_name}'"
-          @query = IssueQuery.where(cond).where(user_id: User.current.id).first
-          @query = IssueQuery.where(cond).where(visibility: Query::VISIBILITY_PUBLIC).first unless @query
+          queries = IssueQuery.where(cond).where(name: @custom_query_name)
+          @query = queries.where(user_id: User.current.id).first
+          @query = queries.where(visibility: Query::VISIBILITY_PUBLIC).first unless @query
           raise "- can not find CustomQuery Name:'#{@custom_query_name}'" unless @query
         else
           @query = IssueQuery.new(name: '_', filters: {})
