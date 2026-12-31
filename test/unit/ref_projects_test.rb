@@ -68,4 +68,9 @@ class RefProjectsTest < Redmine::HelperTest
     HTML
     assert_equal(expected, textilizable("{{ref_projects(-o)}}"))
   end
+
+  def test_no_display_if_no_projects
+    User.current = User.find_by_login("jsmith")
+    assert_equal("<p></p>", textilizable("{{ref_projects(-i=onlinestore, -0)}}"))
+  end
 end
